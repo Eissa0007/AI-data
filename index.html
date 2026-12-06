@@ -3,132 +3,260 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eissa عيسي علي AI 🇪🇬</title>
+    <title>Eissa AI - Personal Vault 🇪🇬</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f0f2f5; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #f0f2f5; height: 100vh; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 600px; height: 100vh; background: white; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         
-        .chat-container { width: 100%; max-width: 500px; height: 100vh; max-height: 800px; background: white; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        @media (min-width: 600px) { .chat-container { height: 90vh; border-radius: 12px; } }
+        /* التابات */
+        .tabs { display: flex; background: #007bff; color: white; }
+        .tab-btn { flex: 1; padding: 15px; text-align: center; cursor: pointer; border: none; background: none; color: white; font-size: 1rem; opacity: 0.7; transition: 0.3s; }
+        .tab-btn.active { opacity: 1; background: #0056b3; font-weight: bold; }
+        .content { flex: 1; overflow-y: auto; padding: 15px; display: none; }
+        .content.active { display: block; }
 
-        .header { background-color: #007bff; color: white; padding: 15px 20px; text-align: center; border-radius: 12px 12px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 10; }
-        .header h2 { font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .status-dot { width: 10px; height: 10px; background-color: #2ecc71; border-radius: 50%; display: inline-block; }
+        /* الشات */
+        .chat-box { height: calc(100vh - 200px); max-height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; padding-bottom: 10px;}
+        .msg { max-width: 80%; padding: 10px 15px; border-radius: 12px; font-size: 0.95rem; line-height: 1.4;}
+        .user-msg { background: #007bff; color: white; align-self: flex-start; border-bottom-right-radius: 2px; }
+        .bot-msg { background: #e4e6eb; color: #000; align-self: flex-end; border-bottom-left-radius: 2px; white-space: pre-wrap; }
+        .input-group { display: flex; gap: 10px; padding: 10px 0; }
+        .input-group input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 20px; outline: none; }
+        button.btn { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        button.btn:disabled { background: #a0c4ff; }
 
-        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background-color: #f9f9f9; }
+        /* النماذج */
+        h3 { margin-bottom: 10px; color: #333; font-size: 1.1rem; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+        .btn-green { background: #28a745; width: 100%; padding: 12px; border-radius: 8px; color: white; border: none; cursor: pointer; margin-bottom: 15px; font-weight: bold;}
         
-        .message { max-width: 80%; padding: 12px 16px; border-radius: 15px; font-size: 0.95rem; line-height: 1.4; word-wrap: break-word; }
-        .user-message { background-color: #007bff; color: white; align-self: flex-start; border-bottom-right-radius: 2px; }
-        .bot-message { background-color: #e4e6eb; color: #050505; align-self: flex-end; border-bottom-left-radius: 2px; white-space: pre-wrap; }
-        .loading { background-color: #e4e6eb; color: #666; font-style: italic; }
-
-        .input-area { padding: 15px; background: white; border-top: 1px solid #ddd; display: flex; gap: 10px; border-radius: 0 0 12px 12px; }
-        .input-area input { flex: 1; padding: 12px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 1rem; transition: border 0.3s; }
-        .input-area input:focus { border-color: #007bff; }
-        .input-area button { background-color: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: background 0.3s; }
-        .input-area button:disabled { background-color: #a0c4ff; cursor: not-allowed; }
+        /* الكروت (العرض) */
+        .data-card { background: #f9f9f9; border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .data-info b { color: #007bff; }
+        .data-info small { color: #666; display: block; margin-top: 4px; }
+        .btn-red { background: #dc3545; padding: 8px 12px; border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 0.8rem; }
+        
+        .new-chat-btn { background: #6c757d; width: 100%; margin-bottom: 10px; border-radius: 8px; padding: 10px; color:white; border:none; cursor:pointer; }
     </style>
 </head>
 <body>
 
-<div class="chat-container">
-    <div class="header">
-        <h2>Eissa عيسي علي AI 🇪🇬 <span class="status-dot" title="متصل"></span></h2>
-    </div>
-    
-    <div class="chat-box" id="chatBox">
-        <div class="message bot-message">أهلاً بك في Eissa عيسي علي AI! كيف يمكنني مساعدتك اليوم؟ 🇪🇬</div>
+<div class="app-container">
+    <!-- التابات -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('chat', this)">💬 الشات</button>
+        <button class="tab-btn" onclick="switchTab('emails', this)">📧 الإيميلات</button>
+        <button class="tab-btn" onclick="switchTab('tokens', this)">🔑 التوكينات</button>
     </div>
 
-    <div class="input-area">
-        <input type="text" id="userInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleKeyPress(event)" />
-        <button id="sendBtn" onclick="sendMessage()">إرسال</button>
+    <!-- 1. تاب الشات -->
+    <div id="tab-chat" class="content active">
+        <button class="new-chat-btn" onclick="newChat()">🔄 محادثة جديدة</button>
+        <div class="chat-box" id="chatBox">
+            <div class="msg bot-msg">إزيك يا باشا! أنا عيسي، مساعدك الشخصي. تحب نعمل إيه النهاردة؟ 😄🇪🇬</div>
+        </div>
+        <div class="input-group">
+            <input type="text" id="chatInput" placeholder="اكتب رسالتك..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="btn" id="sendBtn" onclick="sendChat()">إرسال</button>
+        </div>
+    </div>
+
+    <!-- 2. تاب الإيميلات -->
+    <div id="tab-emails" class="content">
+        <h3>➕ إضافة إيميل/حساب جديد</h3>
+        <div class="form-group"><input type="email" id="em-email" placeholder="الإيميل (مثال: test@gmail.com)"></div>
+        <div class="form-group"><input type="text" id="em-service" placeholder="الخدمة (GitHub, Prisma, Google)"></div>
+        <div class="form-group"><input type="text" id="em-user" placeholder="اسم المستخدم"></div>
+        <div class="form-group"><input type="text" id="em-hint" placeholder="مكان الباسورد (مثال: Google Password Manager)"></div>
+        <button class="btn-green" onclick="addEmail()">إضافة الإيميل</button>
+        
+        <hr style="margin: 15px 0; border:0; border-top:1px solid #eee;">
+        <h3>📋 قائمة الإيميلات</h3>
+        <div id="emails-list">جاري التحميل...</div>
+    </div>
+
+    <!-- 3. تاب التوكينات -->
+    <div id="tab-tokens" class="content">
+        <h3>➕ إضافة توكين/API جديد</h3>
+        <div class="form-group"><input type="text" id="tk-service" placeholder="الخدمة (مثال: Prisma, n8n)"></div>
+        <div class="form-group"><input type="text" id="tk-name" placeholder="اسم التوكين (مثال: Token الرئيسي)"></div>
+        <div class="form-group"><input type="text" id="tk-hint" placeholder="مكانه (مثال: Prisma Console)"></div>
+        <div class="form-group"><input type="date" id="tk-expiry"></div>
+        <button class="btn-green" onclick="addToken()">إضافة التوكين</button>
+        
+        <hr style="margin: 15px 0; border:0; border-top:1px solid #eee;">
+        <h3>📋 قائمة التوكينات</h3>
+        <div id="tokens-list">جاري التحميل...</div>
     </div>
 </div>
 
 <script>
-    // ==========================================
-    // ⚠️ ضع رابط الـ Webhook الخاص بك هنا (الذي نجح للتو)
-    // ==========================================
+    // ⚠️ ضع رابط الـ Webhook الإنتاجي الخاص بك هنا
     const WEBHOOK_URL = 'https://new-eissa-my-n8n-automation.hf.space/webhook/804ad625-d883-420c-aa73-a37c9e535950';
+    let sessionId = 'session_' + Math.random().toString(36).substring(2, 10);
 
-    const chatBox = document.getElementById('chatBox');
-    const userInput = document.getElementById('userInput');
-    const sendBtn = document.getElementById('sendBtn');
+    // --- التنقل بين التابات ---
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btn.classList.add('active');
 
-    // إنشاء معرف جلسة (Session ID) عشوائي ليحفظ الذاكرة (Memory) في n8n
-    const sessionId = 'session_' + Math.random().toString(36).substring(2, 15);
-
-    function handleKeyPress(e) {
-        if (e.key === 'Enter') {
-            sendMessage();
-        }
+        if(tabId === 'emails') fetchEmails();
+        if(tabId === 'tokens') fetchTokens();
     }
 
-    function appendMessage(text, sender) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = `message ${sender === 'user' ? 'user-message' : 'bot-message'}`;
-        msgDiv.textContent = text;
-        chatBox.appendChild(msgDiv);
-        chatBox.scrollTop = chatBox.scrollHeight; // التمرير للأسفل تلقائياً
-        return msgDiv;
+    // --- الشات ---
+    function newChat() {
+        sessionId = 'session_' + Math.random().toString(36).substring(2, 10);
+        document.getElementById('chatBox').innerHTML = '<div class="msg bot-msg">بدأنا محادثة جديدة! اسأل براحتك يا باشا. 😄</div>';
     }
 
-    async function sendMessage() {
-        const text = userInput.value.trim();
-        if (!text) return;
-
-        // 1. عرض رسالة المستخدم
-        appendMessage(text, 'user');
-        userInput.value = '';
+    async function sendChat() {
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const text = input.value.trim();
+        if(!text) return;
         
-        // 2. تعطيل الزر وإظهار مؤشر التحميل
+        const chatBox = document.getElementById('chatBox');
+        chatBox.innerHTML += `<div class="msg user-msg">${text}</div>`;
+        input.value = '';
         sendBtn.disabled = true;
-        const loadingDiv = appendMessage('جاري التفكير...', 'bot');
-        loadingDiv.classList.add('loading');
+        chatBox.scrollTop = chatBox.scrollHeight;
 
         try {
-            // 3. إرسال الطلب إلى n8n
-            const response = await fetch(WEBHOOK_URL, {
+            const res = await fetch(WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    message: text,
-                    sessionId: sessionId 
-                })
+                body: JSON.stringify({ action: 'chat', message: text, sessionId: sessionId })
             });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            const data = await response.json();
-            
-            // 4. إزالة مؤشر التحميل وعرض الرد
-            chatBox.removeChild(loadingDiv);
-            
-            // استخراج الرد سواء كان output أو text أو غيره
-            let botReply = data.output || data.text || data.message || JSON.stringify(data);
-            
-            // إذا كان الرد كائن JSON، قم بتحويله إلى نص مقروء
-            if (typeof botReply === 'object') {
-                botReply = JSON.stringify(botReply);
-            }
-
-            appendMessage(botReply, 'bot');
-
-        } catch (error) {
-            // معالجة الأخطاء
-            chatBox.removeChild(loadingDiv);
-            appendMessage('❌ عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.', 'bot');
-            console.error('Error:', error);
+            const data = await res.json();
+            chatBox.innerHTML += `<div class="msg bot-msg">${data.output || data.text || 'تم'}</div>`;
+        } catch (e) {
+            chatBox.innerHTML += `<div class="msg bot-msg" style="color:red">❌ خطأ في الاتصال بالسيرفر</div>`;
         } finally {
-            // إعادة تفعيل الزر
             sendBtn.disabled = false;
-            userInput.focus();
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
     }
-</script>
 
+    // --- الإيميلات ---
+    async function fetchEmails() {
+        const list = document.getElementById('emails-list');
+        list.innerHTML = '⏳ جاري التحميل...';
+        try {
+            const res = await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'get_emails' })
+            });
+            const data = await res.json();
+            list.innerHTML = '';
+            if(!Array.isArray(data) || data.length === 0) { list.innerHTML = 'لا توجد إيميلات مسجلة.'; return; }
+            
+            data.forEach(item => {
+                list.innerHTML += `
+                    <div class="data-card">
+                        <div class="data-info">
+                            <b>${item.service_name}</b><br>${item.email_address}
+                            <small>👤 ${item.username || 'لا يوجد'} | 🔑 ${item.location_hint || 'غير محدد'}</small>
+                        </div>
+                        <button class="btn-red" onclick="deleteItem('delete_email', ${item.id})">حذف</button>
+                    </div>
+                `;
+            });
+        } catch (e) { list.innerHTML = '❌ خطأ في التحميل'; }
+    }
+
+    async function addEmail() {
+        const payload = {
+            action: 'add_email',
+            email_address: document.getElementById('em-email').value,
+            service_name: document.getElementById('em-service').value,
+            username: document.getElementById('em-user').value,
+            location_hint: document.getElementById('em-hint').value
+        };
+        if(!payload.email_address || !payload.service_name) { alert('اكتب الإيميل والخدمة على الأقل!'); return; }
+        
+        await sendData(payload);
+        document.getElementById('em-email').value = '';
+        document.getElementById('em-service').value = '';
+        document.getElementById('em-user').value = '';
+        document.getElementById('em-hint').value = '';
+        fetchEmails();
+    }
+
+    // --- التوكينات ---
+    async function fetchTokens() {
+        const list = document.getElementById('tokens-list');
+        list.innerHTML = '⏳ جاري التحميل...';
+        try {
+            const res = await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'get_tokens' })
+            });
+            const data = await res.json();
+            list.innerHTML = '';
+            if(!Array.isArray(data) || data.length === 0) { list.innerHTML = 'لا توجد توكينات مسجلة.'; return; }
+            
+            data.forEach(item => {
+                const date = item.expires_at ? item.expires_at.split('T')[0] : 'غير محدد';
+                list.innerHTML += `
+                    <div class="data-card">
+                        <div class="data-info">
+                            <b>${item.service_name}</b> - ${item.token_name || ''}
+                            <small>📍 ${item.location_hint || 'غير محدد'} | 📅 ${date}</small>
+                        </div>
+                        <button class="btn-red" onclick="deleteItem('delete_token', ${item.id})">حذف</button>
+                    </div>
+                `;
+            });
+        } catch (e) { list.innerHTML = '❌ خطأ في التحميل'; }
+    }
+
+    async function addToken() {
+        const payload = {
+            action: 'add_token',
+            service_name: document.getElementById('tk-service').value,
+            token_name: document.getElementById('tk-name').value,
+            location_hint: document.getElementById('tk-hint').value,
+            expires_at: document.getElementById('tk-expiry').value || null
+        };
+        if(!payload.service_name) { alert('اكتب اسم الخدمة على الأقل!'); return; }
+        
+        await sendData(payload);
+        document.getElementById('tk-service').value = '';
+        document.getElementById('tk-name').value = '';
+        document.getElementById('tk-hint').value = '';
+        document.getElementById('tk-expiry').value = '';
+        fetchTokens();
+    }
+
+    // --- دوال مساعدة (إرسال وحذف) ---
+    async function sendData(payload) {
+        try {
+            await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+        } catch (e) { alert('❌ حدث خطأ أثناء الحفظ!'); }
+    }
+
+    async function deleteItem(action, id) {
+        if(!confirm('هل أنت متأكد من الحذف؟')) return;
+        try {
+            await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: action, id: id })
+            });
+            if(action === 'delete_email') fetchEmails();
+            if(action === 'delete_token') fetchTokens();
+        } catch (e) { alert('❌ حدث خطأ!'); }
+    }
+</script>
 </body>
 </html>
