@@ -92,7 +92,7 @@
 </div>
 
 <script>
-    // ⚠️ ضع رابط الـ Webhook الإنتاجي الخاص بك هنا
+    // ⚠️ تأكد أن هذا هو الرابط الصحيح للـ Webhook
     const WEBHOOK_URL = 'https://new-eissa-my-n8n-automation.hf.space/webhook/804ad625-d883-420c-aa73-a37c9e535950';
     let sessionId = 'session_' + Math.random().toString(36).substring(2, 10);
 
@@ -131,10 +131,24 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'chat', message: text, sessionId: sessionId })
             });
-            const data = await res.json();
-            chatBox.innerHTML += `<div class="msg bot-msg">${data.output || data.text || 'تم'}</div>`;
+
+            // قراءة الرد كنص أولاً
+            const rawData = await res.text();
+            let data;
+
+            // محاولة تحويل النص إلى JSON
+            try {
+                data = JSON.parse(rawData);
+            } catch (e) {
+                // لو الرد مش JSON (زي صفحة خطأ HTML)، هنا هنعرض الخطأ الحقيقي
+                throw new Error("رد غير صالح من السيرفر (قد يكون خطأ 500 أو 404). التفاصيل: " + rawData);
+            }
+
+            // لو الرد JSON سليم، نعرضه
+            chatBox.innerHTML += `<div class="msg bot-msg">${data.output || data.text || 'تم الاستلام'}</div>`;
         } catch (e) {
-            chatBox.innerHTML += `<div class="msg bot-msg" style="color:red">❌ خطأ في الاتصال بالسيرفر</div>`;
+            // عرض الخطأ الحقيقي
+            chatBox.innerHTML += `<div class="msg bot-msg" style="color:red; font-size:0.8rem; direction:ltr; text-align:left;">${e.message}</div>`;
         } finally {
             sendBtn.disabled = false;
             chatBox.scrollTop = chatBox.scrollHeight;
