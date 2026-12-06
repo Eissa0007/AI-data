@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eissa عيسي علي AI 🇪🇬</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f2f5; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        
+        .chat-container { width: 100%; max-width: 500px; height: 100vh; max-height: 800px; background: white; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        @media (min-width: 600px) { .chat-container { height: 90vh; border-radius: 12px; } }
+
+        .header { background-color: #007bff; color: white; padding: 15px 20px; text-align: center; border-radius: 12px 12px 0 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 10; }
+        .header h2 { font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .status-dot { width: 10px; height: 10px; background-color: #2ecc71; border-radius: 50%; display: inline-block; }
+
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background-color: #f9f9f9; }
+        
+        .message { max-width: 80%; padding: 12px 16px; border-radius: 15px; font-size: 0.95rem; line-height: 1.4; word-wrap: break-word; }
+        .user-message { background-color: #007bff; color: white; align-self: flex-start; border-bottom-right-radius: 2px; }
+        .bot-message { background-color: #e4e6eb; color: #050505; align-self: flex-end; border-bottom-left-radius: 2px; white-space: pre-wrap; }
+        .loading { background-color: #e4e6eb; color: #666; font-style: italic; }
+
+        .input-area { padding: 15px; background: white; border-top: 1px solid #ddd; display: flex; gap: 10px; border-radius: 0 0 12px 12px; }
+        .input-area input { flex: 1; padding: 12px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 1rem; transition: border 0.3s; }
+        .input-area input:focus { border-color: #007bff; }
+        .input-area button { background-color: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 20px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: background 0.3s; }
+        .input-area button:disabled { background-color: #a0c4ff; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">
+        <h2>Eissa عيسي علي AI 🇪🇬 <span class="status-dot" title="متصل"></span></h2>
+    </div>
+    
+    <div class="chat-box" id="chatBox">
+        <div class="message bot-message">أهلاً بك في Eissa عيسي علي AI! كيف يمكنني مساعدتك اليوم؟ 🇪🇬</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleKeyPress(event)" />
+        <button id="sendBtn" onclick="sendMessage()">إرسال</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ⚠️ ضع رابط الـ Webhook الخاص بك هنا (الذي نجح للتو)
+    // ==========================================
+    const WEBHOOK_URL = 'https://new-eissa-my-n8n-automation.hf.space/webhook/804ad625-d883-420c-aa73-a37c9e535950';
+
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // إنشاء معرف جلسة (Session ID) عشوائي ليحفظ الذاكرة (Memory) في n8n
+    const sessionId = 'session_' + Math.random().toString(36).substring(2, 15);
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    function appendMessage(text, sender) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender === 'user' ? 'user-message' : 'bot-message'}`;
+        msgDiv.textContent = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight; // التمرير للأسفل تلقائياً
+        return msgDiv;
+    }
+
+    async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        // 1. عرض رسالة المستخدم
+        appendMessage(text, 'user');
+        userInput.value = '';
+        
+        // 2. تعطيل الزر وإظهار مؤشر التحميل
+        sendBtn.disabled = true;
+        const loadingDiv = appendMessage('جاري التفكير...', 'bot');
+        loadingDiv.classList.add('loading');
+
+        try {
+            // 3. إرسال الطلب إلى n8n
+            const response = await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    message: text,
+                    sessionId: sessionId 
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            // 4. إزالة مؤشر التحميل وعرض الرد
+            chatBox.removeChild(loadingDiv);
+            
+            // استخراج الرد سواء كان output أو text أو غيره
+            let botReply = data.output || data.text || data.message || JSON.stringify(data);
+            
+            // إذا كان الرد كائن JSON، قم بتحويله إلى نص مقروء
+            if (typeof botReply === 'object') {
+                botReply = JSON.stringify(botReply);
+            }
+
+            appendMessage(botReply, 'bot');
+
+        } catch (error) {
+            // معالجة الأخطاء
+            chatBox.removeChild(loadingDiv);
+            appendMessage('❌ عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.', 'bot');
+            console.error('Error:', error);
+        } finally {
+            // إعادة تفعيل الزر
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+</script>
+
+</body>
+</html>
